@@ -2,7 +2,7 @@ name: Cazachollos
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # cada 30 minutos, día y noche
+    - cron: "13,43 * * * *"   # fuera de las horas en punto: GitHub retrasa menos
   workflow_dispatch: {}       # botón "Run workflow" para lanzarlo a mano
 
 permissions:
@@ -31,4 +31,4 @@ jobs:
           git config user.name "cazachollos-bot"
           git config user.email "cazachollos-bot@users.noreply.github.com"
           git add seen.json deals.json market.json
-          git diff --cached --quiet || (git commit -m "vistos" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "vistos" && git pull --rebase -X theirs && git push)
