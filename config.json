@@ -15,10 +15,6 @@
       "kw": "nintendo switch consola",
       "min": 50,
       "max": 250,
-      "incl": "switch",
-      "excl": "switch ?2|lite|oled|amiibo|pro controller|mando pro|dock solo|solo dock|base dock|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": "Consolas",
-      "strict": false,
       "on": true
     },
     {
@@ -27,10 +23,6 @@
       "kw": "nintendo switch oled",
       "min": 100,
       "max": 350,
-      "incl": "oled",
-      "excl": "switch ?2|dock solo|solo dock|base dock|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": "Consolas",
-      "strict": false,
       "on": true
     },
     {
@@ -39,10 +31,6 @@
       "kw": "nintendo switch lite",
       "min": 45,
       "max": 180,
-      "incl": "lite",
-      "excl": "funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": "Consolas",
-      "strict": false,
       "on": true
     },
     {
@@ -51,10 +39,6 @@
       "kw": "nintendo switch 2",
       "min": 220,
       "max": 600,
-      "incl": "switch ?2",
-      "excl": "camera|c[aá]mara|mando|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": "Consolas",
-      "strict": true,
       "on": true
     },
     {
@@ -63,10 +47,6 @@
       "kw": "ps5 consola",
       "min": 180,
       "max": 600,
-      "incl": "ps5|playstation 5",
-      "excl": "mando|volante|cascos|portal|\\bvr\\b|disco duro|ssd|lector (de )?disco|unidad de disco|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": "Consolas",
-      "strict": true,
       "on": true
     },
     {
@@ -75,10 +55,6 @@
       "kw": "iphone 12",
       "min": 80,
       "max": 300,
-      "incl": "iphone 12",
-      "excl": "pro|plus|max|mini|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto|pantalla (nueva|de repuesto|original)|bater[ií]a (nueva|de repuesto|para)|tapa trasera|chasis|c[aá]mara trasera|coque",
-      "cat": "Smartphones",
-      "strict": false,
       "on": true
     },
     {
@@ -87,10 +63,6 @@
       "kw": "iphone 13",
       "min": 120,
       "max": 400,
-      "incl": "iphone 13",
-      "excl": "pro|plus|max|mini|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto|pantalla (nueva|de repuesto|original)|bater[ií]a (nueva|de repuesto|para)|tapa trasera|chasis|c[aá]mara trasera|coque",
-      "cat": "Smartphones",
-      "strict": false,
       "on": true
     },
     {
@@ -99,10 +71,6 @@
       "kw": "iphone 13 pro",
       "min": 200,
       "max": 550,
-      "incl": "iphone 13 pro",
-      "excl": "max|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto|pantalla (nueva|de repuesto|original)|bater[ií]a (nueva|de repuesto|para)|tapa trasera|chasis|c[aá]mara trasera|coque",
-      "cat": "Smartphones",
-      "strict": false,
       "on": true
     },
     {
@@ -111,10 +79,6 @@
       "kw": "iphone 14",
       "min": 160,
       "max": 450,
-      "incl": "iphone 14",
-      "excl": "pro|plus|max|mini|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto|pantalla (nueva|de repuesto|original)|bater[ií]a (nueva|de repuesto|para)|tapa trasera|chasis|c[aá]mara trasera|coque",
-      "cat": "Smartphones",
-      "strict": false,
       "on": true
     },
     {
@@ -123,10 +87,6 @@
       "kw": "iphone 14 pro",
       "min": 250,
       "max": 650,
-      "incl": "iphone 14 pro",
-      "excl": "max|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto|pantalla (nueva|de repuesto|original)|bater[ií]a (nueva|de repuesto|para)|tapa trasera|chasis|c[aá]mara trasera|coque",
-      "cat": "Smartphones",
-      "strict": false,
       "on": true
     },
     {
@@ -135,10 +95,6 @@
       "kw": "iphone 15",
       "min": 220,
       "max": 600,
-      "incl": "iphone 15",
-      "excl": "pro|plus|max|mini|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto|pantalla (nueva|de repuesto|original)|bater[ií]a (nueva|de repuesto|para)|tapa trasera|chasis|c[aá]mara trasera|coque",
-      "cat": "Smartphones",
-      "strict": false,
       "on": true
     },
     {
@@ -147,10 +103,6 @@
       "kw": "iphone 15 pro",
       "min": 320,
       "max": 800,
-      "incl": "iphone 15 pro",
-      "excl": "max|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto|pantalla (nueva|de repuesto|original)|bater[ií]a (nueva|de repuesto|para)|tapa trasera|chasis|c[aá]mara trasera|coque",
-      "cat": "Smartphones",
-      "strict": false,
       "on": true
     },
     {
@@ -159,10 +111,6 @@
       "kw": "airpods pro",
       "min": 50,
       "max": 250,
-      "incl": "airpods pro",
-      "excl": "max|solo (el )?(estuche|izquierdo|derecho|auricular)|estuche solo|auricular (izquierdo|derecho)|almohadillas|gomas|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": null,
-      "strict": true,
       "on": true
     },
     {
@@ -171,10 +119,6 @@
       "kw": "airpods",
       "min": 30,
       "max": 180,
-      "incl": "airpods",
-      "excl": "pro|max|solo (el )?(estuche|izquierdo|derecho|auricular)|estuche solo|auricular (izquierdo|derecho)|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": null,
-      "strict": true,
       "on": true
     },
     {
@@ -183,10 +127,6 @@
       "kw": "apple watch se",
       "min": 50,
       "max": 250,
-      "incl": "apple watch se",
-      "excl": "funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": null,
-      "strict": false,
       "on": true
     },
     {
@@ -195,10 +135,6 @@
       "kw": "apple watch series",
       "min": 100,
       "max": 450,
-      "incl": "series (8|9)|s ?(8|9)\\b",
-      "excl": "ultra|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": null,
-      "strict": false,
       "on": true
     },
     {
@@ -207,10 +143,6 @@
       "kw": "mando dualsense ps5",
       "min": 15,
       "max": 90,
-      "incl": "mando|dualsense|manette|controller",
-      "excl": "edge|base de carga|funda|carcasa|protector|cristal templado|cargador|cable|soporte|correa|pegatina|skin|vinilo|piezas|despiece|placa base|repuesto",
-      "cat": null,
-      "strict": false,
       "on": false
     }
   ]

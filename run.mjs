@@ -1,6 +1,6 @@
-// Cazachollos en la nube: se ejecuta solo cada 30 min en GitHub Actions. 0 tokens.
+// Cazachollos en la nube: se ejecuta solo en GitHub Actions. 0 tokens.
 import fs from "node:fs";
-import { DEFAULT_SETTINGS, DEFAULT_SEARCHES, runScan, scanChollometro } from "./scanner.js";
+import { DEFAULT_SETTINGS, DEFAULT_SEARCHES, runScan, scanChollometro, dedupe, refilter, refilterShops, pruneSold } from "./scanner.js";
 
 const TOKEN = process.env.TELEGRAM_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
@@ -9,7 +9,12 @@ if (!TOKEN || !CHAT) { console.error("Faltan los secretos TELEGRAM_TOKEN y TELEG
 // ---------- configuración (editable en config.json) ----------
 const cfgFile = fs.existsSync("config.json") ? JSON.parse(fs.readFileSync("config.json", "utf8")) : {};
 const cfg = { ...DEFAULT_SETTINGS, ...(cfgFile.ajustes || {}) };
-const searches = cfgFile.busquedas || DEFAULT_SEARCHES;
+// de config.json solo se usan activado/mínimo/máximo; qué es cada producto lo decide filtro.js
+const mine = new Map((cfgFile.busquedas || []).map((x) => [x.id, x]));
+const searches = [
+  ...DEFAULT_SEARCHES.map((d) => { const m = mine.get(d.id); return m ? { ...d, on: m.on !== false, min: m.min ?? d.min, max: m.max ?? d.max } : d; }),
+  ...(cfgFile.busquedas || []).filter((x) => !DEFAULT_SEARCHES.some((d) => d.id === x.id)),
+];
 const seen = fs.existsSync("seen.json") ? JSON.parse(fs.readFileSync("seen.json", "utf8")) : {};
 const firstRun = !seen.__init;
 seen.__init = seen.__init || Date.now();
@@ -70,6 +75,8 @@ const deals = await runScan(cfg, searches.filter((s) => s.on !== false), seen, a
 let shopList = [];
 try {
   const market = {};
+  const mkPrev = fs.existsSync("market.json") ? JSON.parse(fs.readFileSync("market.json", "utf8")) : {};
+  for (const [n, pts] of Object.entries(mkPrev)) { const l = [...pts].reverse().find((x) => x.w); if (l) market[n] = [l]; }
   for (const m of marketNow) if (m.platform === "Wallapop") market[m.search] = [{ t: Date.now(), w: m.median }];
   const seenShop = seen.__shop || {};
   const shop = await scanChollometro(searches, market, seenShop);
@@ -84,7 +91,7 @@ try {
 } catch (e) { add("Error tiendas: " + e.message); }
 
 // Si es la primera vez, no inundar: marca todo como visto y envía solo un resumen + los 3 mejores
-const toSend = firstRun ? deals.slice(0, 3) : deals;
+const toSend = deals.slice(0, firstRun ? 3 : 8); // como mucho 8 avisos por vuelta: los mejores
 for (const d of toSend) { await sendDeal(d); await new Promise((r) => setTimeout(r, 1200)); }
 
 // Diagnóstico: avisa si alguna web bloquea al servidor
@@ -92,11 +99,12 @@ const errs = log.filter((l) => /^Error/.test(l));
 const wOk = log.some((l) => /^Wallapop · .*anuncios/.test(l));
 const vOk = log.some((l) => /^Vinted · .*anuncios/.test(l));
 if (firstRun) {
-  await tg("sendMessage", { text: `✅ <b>Cazachollos en la nube activado</b>\nWallapop: ${wOk ? "funciona ✅" : "❌ no responde"}\nVinted: ${vOk ? "funciona ✅" : "❌ no responde"}\nBuscaré cada 30 min, día y noche.${errs.length ? "\n\nErrores:\n" + esc(errs.slice(0, 5).join("\n")) : ""}` });
+  await tg("sendMessage", { text: `✅ <b>Cazachollos en la nube activado</b>\nWallapop: ${wOk ? "funciona ✅" : "❌ no responde"}\nVinted: ${vOk ? "funciona ✅" : "❌ no responde"}${errs.length ? "\n\nErrores:\n" + esc(errs.slice(0, 5).join("\n")) : ""}` });
 } else if (!wOk && !vOk && errs.length) {
   // avisa de bloqueo como mucho una vez al día
   const last = seen.__lastErrAlert || 0;
-  if (Date.now() - last > 864e5) {
+  let okAt = 0; try { okAt = JSON.parse(fs.readFileSync("deals.json", "utf8")).okAt || 0; } catch {}
+  if (Date.now() - last > 864e5 && Date.now() - okAt > 864e5) {
     await tg("sendMessage", { text: `⚠️ Cazachollos: las webs no responden desde el servidor.\n${esc(errs.slice(0, 3).join("\n"))}` });
     seen.__lastErrAlert = Date.now();
   }
@@ -104,12 +112,15 @@ if (firstRun) {
 
 // ---------- guardar chollos para verlos en la extensión ----------
 const prevFile = fs.existsSync("deals.json") ? JSON.parse(fs.readFileSync("deals.json", "utf8")) : {};
-const old = prevFile.deals || [];
+const ok = wOk || vOk;
+// los de antes se vuelven a pasar por el filtro y se quitan los ya vendidos o reservados
+let old = refilter(prevFile.deals, searches);
+if (wOk) { old = old.filter((d) => d.f >= 4); const p = await pruneSold(old, cfg, 80); old = p.deals; console.log(`Repaso: ${p.checked} comprobados, ${p.gone} ya no están`); }
 const weekAgo = Date.now() - 7 * 864e5;
 // ofertas de tiendas para la app (sin repetir, última semana)
 const shopSeen = new Set();
-const shopKeep = [...shopList, ...(prevFile.shop || [])].filter((d) => d.found > weekAgo && d.link && !shopSeen.has(d.link) && shopSeen.add(d.link)).slice(0, 80);
-fs.writeFileSync("deals.json", JSON.stringify({ updated: Date.now(), wallapop: wOk, vinted: vOk, market: marketNow, shop: shopKeep, deals: [...deals, ...old].filter((d) => d.found > weekAgo).slice(0, 200) }));
+const shopKeep = refilterShops([...shopList, ...(prevFile.shop || [])], searches).filter((d) => d.found > weekAgo && d.link && !shopSeen.has(d.link) && shopSeen.add(d.link)).slice(0, 80);
+fs.writeFileSync("deals.json", JSON.stringify({ updated: Date.now(), okAt: ok ? Date.now() : prevFile.okAt || 0, wallapop: wOk, vinted: vOk, market: marketNow.length ? marketNow : prevFile.market || [], shop: shopKeep, deals: dedupe([...deals, ...old]).slice(0, 200) }));
 
 // ---------- historial de mercado para la app (60 días) ----------
 try {
