@@ -65,6 +65,9 @@ async function sendDeal(d) {
   await tg("sendMessage", { text, disable_web_page_preview: false });
 }
 
+// Telegram solo avisa de las búsquedas de "avisar" en config.json (si no está, de todas)
+const notify = new Set(searches.filter((x) => !cfgFile.avisar || cfgFile.avisar.includes(x.id)).map((x) => x.name));
+
 // ---------- escaneo ----------
 const log = [];
 const add = (m) => { log.push(m); console.log(m); };
@@ -83,7 +86,7 @@ try {
   const lim = Date.now() - 14 * 864e5;
   seen.__shop = Object.fromEntries(Object.entries(seenShop).filter(([, t]) => t > lim));
   shopList = shop;
-  const arb = shop.filter((d) => d.arbitrage);
+  const arb = shop.filter((d) => d.arbitrage && notify.has(d.search));
   add(`Tiendas: ${shop.length} ofertas de tus productos, ${arb.length} con margen`);
   if (!firstRun) for (const d of arb) {
     await tg(d.img ? "sendPhoto" : "sendMessage", { ...(d.img ? { photo: d.img, caption: "" } : {}), [d.img ? "caption" : "text"]: `🛒 <b>Oferta de tienda con margen</b> · ${esc(d.merchant)}\n<b>${esc(d.title)}</b>\n💶 ${d.price} € nuevo · segunda mano ~${d.median} €\n💰 Margen estimado: <b>+${d.margin} €</b>\n<a href="${d.link}">👉 Ver oferta</a>` });
@@ -91,7 +94,7 @@ try {
 } catch (e) { add("Error tiendas: " + e.message); }
 
 // Si es la primera vez, no inundar: marca todo como visto y envía solo un resumen + los 3 mejores
-const toSend = deals.slice(0, firstRun ? 3 : 8); // como mucho 8 avisos por vuelta: los mejores
+const toSend = deals.filter((d) => notify.has(d.search)).slice(0, firstRun ? 3 : 8); // como mucho 8 avisos por vuelta: los mejores
 for (const d of toSend) { await sendDeal(d); await new Promise((r) => setTimeout(r, 1200)); }
 
 // Diagnóstico: avisa si alguna web bloquea al servidor
@@ -120,7 +123,7 @@ const weekAgo = Date.now() - 7 * 864e5;
 // ofertas de tiendas para la app (sin repetir, última semana)
 const shopSeen = new Set();
 const shopKeep = refilterShops([...shopList, ...(prevFile.shop || [])], searches).filter((d) => d.found > weekAgo && d.link && !shopSeen.has(d.link) && shopSeen.add(d.link)).slice(0, 80);
-fs.writeFileSync("deals.json", JSON.stringify({ updated: Date.now(), okAt: ok ? Date.now() : prevFile.okAt || 0, wallapop: wOk, vinted: vOk, market: marketNow.length ? marketNow : prevFile.market || [], shop: shopKeep, deals: dedupe([...deals, ...old]).slice(0, 200) }));
+fs.writeFileSync("deals.json", JSON.stringify({ updated: Date.now(), okAt: ok ? Date.now() : prevFile.okAt || 0, wallapop: wOk, vinted: vOk, market: marketNow.length ? marketNow : prevFile.market || [], shop: shopKeep, deals: dedupe([...deals, ...old]).sort((a, b) => notify.has(b.search) - notify.has(a.search)).slice(0, 250) }));
 
 // ---------- historial de mercado para la app (60 días) ----------
 try {

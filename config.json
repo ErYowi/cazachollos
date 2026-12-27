@@ -8,6 +8,12 @@
     "useVinted": true,
     "allowForeignVinted": true
   },
+  "avisar": [
+    "switch",
+    "oled",
+    "lite",
+    "switch2"
+  ],
   "busquedas": [
     {
       "id": "switch",
